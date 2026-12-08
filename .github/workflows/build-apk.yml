@@ -1,0 +1,55 @@
+
+name: Build VIBE Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract Source ZIP
+        run: |
+          unzip -q VIBE_AI_VIDEO_STUDIO_PWA_AND_APK_SOURCE.zip -d extracted
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Dependencies
+        run: |
+          cd extracted/VIBE_AI_VIDEO_STUDIO_APP_PACKAGE/capacitor
+          npm install
+
+      - name: Generate Android Project
+        run: |
+          cd extracted/VIBE_AI_VIDEO_STUDIO_APP_PACKAGE/capacitor
+          npx cap add android
+
+      - name: Build APK
+        run: |
+          cd extracted/VIBE_AI_VIDEO_STUDIO_APP_PACKAGE/capacitor
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VIBE-AI-VIDEO-STUDIO-APK
+          path: extracted/VIBE_AI_VIDEO_STUDIO_APP_PACKAGE/capacitor/android/app/build/outputs/apk/debug/app-debug.apk
+          
